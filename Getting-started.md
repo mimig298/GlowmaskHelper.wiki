@@ -70,4 +70,4 @@ Visual Studio Code is used for this example, but the process should be very simi
 You should now have the mod dependency working correctly. Test it in-game to verify that's the case by enabling your mod while having Glowmask Helper disabled. tModLoader also lets you see the list of dependencies and dependents of each mod, so you can refer to that to check if everything is alright.
 
 Now you are ready to use the features provided by Glowmask Helper in your mod!  
-The next guide teaches you how to do so, so let's jump right into it: **PLACE LINK HERE WHEN IT'S DONE**
+The next guide teaches you how to do so, so let's jump right into it: [[Using Glowmask Helper]]
