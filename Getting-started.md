@@ -1,4 +1,4 @@
-This page describes the initial process for using Glowmask Helper. This is where you should start if you plan on using it.
+This page describes the initial process before using Glowmask Helper. This is where you should start if you plan on using it.
 
 If you are already experienced with using library mods, this page may not be very useful for you.  
 The process described in this page is also described in the [tModLoader wiki](https://github.com/tModLoader/tModLoader/wiki/Expert-Cross-Mod-Content#strong-references-aka-modreferences-expert).
@@ -16,12 +16,11 @@ First of all, make sure Glowmask Helper is downloaded and enabled. If you haven'
 Open your mod's `build.txt` and add a line with this text: `modReferences = GlowmaskHelper`. If you already have a `modReferences` line present, add Glowmask Helper to it by separating it from the other mod(s) with a comma, like so: `modReferences = OtherMod, GlowmaskHelper`  
 This made your mod have a strong reference, or dependency, to Glowmask Helper, meaning it will be automatically downloaded along with your mod, and your mod requires Glowmask Helper to be enabled to load correctly.
 
-This is all tModLoader needs to make the dependency work, but your IDE still has no idea what Glowmask Helper is and will give you errors and fail to build the mod if you were to start implementing the cross-mod content now. The rest of this guide is dedicated to that.
+This allows tModLoader to know about the dependency, but your mod's code itself still doesn't know what Glowmask Helper is. The next sections are about that.
 
 # Getting the DLL file
 
-Your mod's C# project has a list of dependencies that facilitate coding with them, allowing your IDE to autocomplete your expressions and warn you if there's an issue with the dependencies.  
-These dependencies are accessed in the form of a `.dll` file, so let's get one for Glowmask Helper.
+Your mod's C# project has a list of dependencies that allow coding with them.   These dependencies are accessed in the form of a `.dll` file, so let's get one for Glowmask Helper.
 
 Open tModLoader and navigate to Glowmask Helper's More Info page, under Workshop > Manage Mods and the question mark icon on the mod. On that page, press the Extract button.
 
