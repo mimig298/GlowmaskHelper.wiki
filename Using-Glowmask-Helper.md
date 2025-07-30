@@ -84,3 +84,11 @@ The glowmask textures you use with Glowmask Helper should be the same size and s
 You can use opacity to make the glowmask effect less intense.
 
 Body and arms equip glowmasks are handled separately, but they access the same texture.
+
+# Troubleshooting and debugging
+
+If you are having an issue with your custom glowmask, Glowmask Helper provides some information which may be useful to you.
+
+Glowmask Helper logs information in `client.log` about how many glowmasks were loaded.
+
+You may use the in-game command `/listglowmasks` to see a list of every glowmask loaded with Glowmask Helper, with their glowmask slot, texture path, and any types it was assigned to.
