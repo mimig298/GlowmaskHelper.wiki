@@ -1,7 +1,7 @@
 This is perhaps the most relevant page: how to actually use glowmasks with Glowmask Helper.
 
 In vanilla Terraria, glowmasks are used by many different things, including tiles, items, projectiles, NPCs, and armor.  
-Currently, Glowmask Helper supports adding glowmasks for items and NPCs. More implementations will be added in the future.
+Currently, Glowmask Helper supports adding all of these (except for projectiles, read below). Regardless, more implementations may be added in the future if they prove to be useful.
 
 There's already a way to easily apply glowmasks to projectiles provided by tModLoader, using the `GlowTexture` property on `ModProjectile`s, which defaults to `ModProjectile.Texture + "_Glow"`.
 
@@ -23,9 +23,16 @@ Simply write `[AutoloadGlowmask]` on a line directly above the class definition 
 public class MyItem : ModItem
 ```
 
+This attribute can be applied to the following classes:
+* `ModItem`s
+* `ModNPC`s
+* `ModTile`s
+
 The glowmask texture will be loaded from the same path and file name as the regular texture, but suffixed with `_Glow`. For example: if you have an item texture stored in `Content/Items/MyItem.png`, the glowmask texture should be stored at `Content/Items/MyItem_Glow.png`.
 
-You will get an error when opening the game if the glowmask texture is not found, so make sure you have it set up correctly.
+If you apply this attribute to an armor item, Glowmask Helper will also try to add a glowmask to the armor texture.
+
+You will get an error when opening the game if a glowmask texture is not found, so make sure you have it set up correctly.
 
 # GlowmaskLoader class
 
@@ -48,29 +55,32 @@ You will get an error at game load if you attempt to register a glowmask texture
 
 Assigning a glowmask to a type or entity will cause the game to draw it automatically and allow you to access the glowmask based on the type you assigned it to. Assigning a glowmask is optional, so you don't have to do it if you don't want these things to happen. You must register a glowmask before you can assign it.
 
-To assign a glowmask, use the `GlowmaskLoader.AssignGlowmaskTexture` method. This method has three overloads that may come in handy in different situations, depending on the information you have access to.  
-All of these overloads take the glowmask slot as an argument. You get this slot when you register a glowmask, but you can also get it after you do (see the next section).  
-The return value is a `bool` that indicates if the glowmask texture was assigned successfully.
+To assign a glowmask, use the `GlowmaskLoader.AssignGlowmaskTexture` method that corresponds to the thing you're adding a glowmask to. All of these take the glowmask slot as an argument, as well as some identifier or type.  
+Here's how you should assign glowmasks to the different types:
+* Items and NPCs use `AssignGlowmaskTexture_Item` and `AssignGlowmaskTexture_NPC`, respectively. Both of these require the type, or ID, of the entity (`Item.type` or `NPC.type`)
+* Equipment textures use `AssignGlowmaskTexture_Equip`, which takes the `EquipType` and the equip slot. You can get the equip slot from `Terraria.Modloader.EquipLoader`.
+    * Arm glowmasks are handled separately from body glowmasks, so you'll have to use `AssignGlowmaskTexture_Equip_Arms`. This method requires you to provide the equip slot of the body equip texture.
+* Tiles should be assigned through `Main.tileGlowMask`, similarly to how you would with other tile data arrays.
 
-Depending on the overload you choose, you'll have to provide different values:
-* `int type` is the ID of the entity. For an item, for example, you can get it from `Item.type`, `ItemID`, or `ModContent.ItemType<>()`.
-* `Type entityClass` is the type of the class the entity belongs to. You can get it by using the `typeof()` keyword (non-instanced types) with the class or the `object.GetType()` method (instanced classes). (e.g, `typeof(NPC)` or `ModItem.GetType()`)
-* `Entity entity` is the instance of the entity that you're working with, such as an `Item` or `NPC`.
-* `ModType modType` is the instance of the class you're working on, such as a `ModItem` or `ModNPC`.
-
-You can assign a glowmask at any point during the game, so long as it's after the glowmask has been registered. However, it's recommended you do it early so that you can access the glowmask whenever you need it.
+You can assign a glowmask at any point during the game, so long as it's after the glowmask has been registered. However, it's recommended you do it early so that you can access the glowmask whenever you need it. `SetStaticDefaults` is usually the best hook for this.
 
 If you assign a glowmask to an item, the glowmask slot will be stored in `Item.glowMask`. Ignore its documentation saying it doesn't work for modded items; Glowmask Helper changed that.
 
-You may prefer to combine the registering and assigning of a glowmask, so for that, there's the `GlowmaskLoader.TryAddGlowmaskTexture` method. The glowmask slot is given to you through `out short glowmaskSlot` and the return value indicates if _assigning_ the glowmask was successful. **Registering the glowmask happens no matter what.**  
-This method has the same restrictions as `RegisterGlowmaskTexture`.
-
 ## Getting a glowmask slot
 
-If you need to access a glowmask you have previously registered during the game and you don't have access to the slot, you can get it using the `GlowmaskLoader.GetGlowmaskSlot` method. This method has 4 overloads: one takes the path to the glowmask texture as a parameter, and the other three take the same overload-specific parameters as `AssignGlowmaskTexture` (see the previous section). This method will return -1 if the glowmask you're looking for doesn't exist.
+If you need to access a glowmask you have previously registered during the game and you don't have access to the slot, you can get it using the `GlowmaskLoader.GetGlowmaskSlot` methods. Use the one that is most convenient. `GetGlowmaskSlot_Texture` is available for any glowmask if you have the texture path. The other methods are only available if you have assigned the glowmask you're trying to access. These methods will return -1 if the glowmask you're looking for doesn't exist.
 
+Tile glowmask slots can be obtained through `Main.tileGlowMask`.  
 If you're working with an item, you can also get its glowmask slot from `Item.glowMask` if you assigned the glowmask. `AutoloadGlowmask` assigns it for you, so this is also available if that's what you used.
 
 # Accessing a glowmask texture
 
-If you need to access a glowmask texture, you can get it as an `Asset<Texture2D>` from `Terraria.GameContent.TextureAssets.GlowMask` using the glowmask slot as an index. Modded glowmask textures are already loaded, but vanilla ones may not be.
+If you need to access a glowmask texture, you can get it as an `Asset<Texture2D>` from `GameContent.TextureAssets.GlowMask` using the glowmask slot as an index. Modded glowmask textures are already loaded, but vanilla ones may not be.
+
+# Creating glowmask textures
+
+The glowmask textures you use with Glowmask Helper should be the same size and structure as the regular texture of the entity you're applying it to.
+
+You can use opacity to make the glowmask effect less intense.
+
+Body and arms equip glowmasks are handled separately, but they access the same texture.
