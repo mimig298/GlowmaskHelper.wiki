@@ -1,9 +1,9 @@
 This is perhaps the most relevant page: how to actually use glowmasks with Glowmask Helper.
 
 In vanilla Terraria, glowmasks are used by many different things, including tiles, items, projectiles, NPCs, and armor.  
-Currently, Glowmask Helper supports adding all of these (except for projectiles, read below). Regardless, more implementations may be added in the future if they prove to be useful.
+Currently, Glowmask Helper supports adding glowmasks to items, tiles, armor, accessories, and walls. Regardless, more implementations may be added in the future if they prove to be useful.
 
-There's already a way to easily apply glowmasks to projectiles provided by tModLoader, using the `GlowTexture` property on `ModProjectile`s, which defaults to `ModProjectile.Texture + "_Glow"`.
+There's already a way to easily apply glowmasks to projectiles and mounts in tModLoader, so Glowmask Helper doesn't support those.
 
 To use Glowmask Helper in your mod, you first need to do the steps described in [[Getting Started]].
 
@@ -27,10 +27,12 @@ This attribute can be applied to the following classes:
 * `ModItem`s
 * `ModNPC`s
 * `ModTile`s
+* `ModWall`s
+* `EquipTexture`s
 
 The glowmask texture will be loaded from the same path and file name as the regular texture, but suffixed with `_Glow`. For example: if you have an item texture stored in `Content/Items/MyItem.png`, the glowmask texture should be stored at `Content/Items/MyItem_Glow.png`.
 
-If you apply this attribute to an armor item, Glowmask Helper will also try to add a glowmask to the armor texture.
+If you apply this attribute to an equipable item, Glowmask Helper will also try to add a glowmask to the armor/accessory texture.
 
 You will get an error when opening the game if a glowmask texture is not found, so make sure you have it set up correctly.
 
@@ -46,9 +48,9 @@ Adding a glowmask occurs in two steps: registering the texture and assigning it 
 
 Registering a glowmask will assign a specific slot to it that you can access later and will cause it to be autoloaded for easy use.
 
-To register a glowmask, use the `GlowmaskLoader.RegisterGlowmaskTexture` method. Its only parameter is the path to the glowmask texture _including_ the mod name. The return value is the glowmask slot as a `short`, which you can use to access the glowmask later.
+To register a glowmask, use the `GlowmaskLoader.QueueGlowmaskRegistration` method. Its only parameter is the path to the glowmask texture _including_ the mod name.
 
-You **must only** call this method on `SetStaticDefaults`, otherwise the glowmask texture won't be autoloaded and you'll get an error if you try to access it later.  
+You **must only** call this method on a `Load` method, and you will get an error on game load if you call it somewhere else.  
 You will get an error at game load if you attempt to register a glowmask texture that doesn't exist.
 
 ## Assigning a glowmask
@@ -57,7 +59,7 @@ Assigning a glowmask to a type or entity will cause the game to draw it automati
 
 To assign a glowmask, use the `GlowmaskLoader.AssignGlowmaskTexture` method that corresponds to the thing you're adding a glowmask to. All of these take the glowmask slot as an argument, as well as some identifier or type.  
 Here's how you should assign glowmasks to the different types:
-* Items and NPCs use `AssignGlowmaskTexture_Item` and `AssignGlowmaskTexture_NPC`, respectively. Both of these require the type, or ID, of the entity (`Item.type` or `NPC.type`)
+* Items, NPCs, and walls use `AssignGlowmaskTexture_Item`, `AssignGlowmaskTexture_NPC`, and `AssignGlowmaskTexture_Wall` respectively. All of these require the type, or ID, of the entity (`Item.type`, `NPC.type` or `ModWall.Type`)
 * Equipment textures use `AssignGlowmaskTexture_Equip`, which takes the `EquipType` and the equip slot. You can get the equip slot from `Terraria.Modloader.EquipLoader`.
     * Arm glowmasks are handled separately from body glowmasks, so you'll have to use `AssignGlowmaskTexture_Equip_Arms`. This method requires you to provide the equip slot of the body equip texture.
 * Tiles should be assigned through `Main.tileGlowMask`, similarly to how you would with other tile data arrays.
@@ -68,14 +70,14 @@ If you assign a glowmask to an item, the glowmask slot will be stored in `Item.g
 
 ## Getting a glowmask slot
 
-If you need to access a glowmask you have previously registered during the game and you don't have access to the slot, you can get it using the `GlowmaskLoader.GetGlowmaskSlot` methods. Use the one that is most convenient. `GetGlowmaskSlot_Texture` is available for any glowmask if you have the texture path. The other methods are only available if you have assigned the glowmask you're trying to access. These methods will return -1 if the glowmask you're looking for doesn't exist.
+If you need to access a glowmask you have previously registered during the game and you don't have access to the slot, you can get it using the `GlowmaskLoader.GetGlowmaskSlot` methods. Use the one that is most convenient. `GetGlowmaskSlot_Texture` is available for any glowmask for which you know the texture path. The other methods are only available if you have assigned the glowmask you're trying to access. These methods will return -1 if the glowmask you're looking for doesn't exist.
 
 Tile glowmask slots can be obtained through `Main.tileGlowMask`.  
 If you're working with an item, you can also get its glowmask slot from `Item.glowMask` if you assigned the glowmask. `AutoloadGlowmask` assigns it for you, so this is also available if that's what you used.
 
 # Accessing a glowmask texture
 
-If you need to access a glowmask texture, you can get it as an `Asset<Texture2D>` from `GameContent.TextureAssets.GlowMask` using the glowmask slot as an index. Modded glowmask textures are already loaded, but vanilla ones may not be.
+If you need to access a glowmask texture, you can get it as an `Asset<Texture2D>` from `Terraria.GameContent.TextureAssets.GlowMask` using the glowmask slot as an index. Modded glowmask textures are already loaded, but vanilla ones may not be.
 
 # Creating glowmask textures
 
@@ -87,7 +89,7 @@ Body and arms equip glowmasks are handled separately, but they access the same t
 
 # Troubleshooting and debugging
 
-If you are having an issue with your custom glowmask, Glowmask Helper provides some information which may be useful to you.
+If you are having an issue with your custom glowmask, Glowmask Helper provides some information that may be useful to you.
 
 Glowmask Helper logs information in `client.log` about how many glowmasks were loaded.
 
